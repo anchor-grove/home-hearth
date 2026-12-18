@@ -1,3 +1,4 @@
+# backend/main.py
 """入口：app、中间件、把各块路由挂起来。"""
 
 from contextlib import asynccontextmanager
@@ -21,7 +22,6 @@ import vps
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
-    moments.init_moments()
     yield
 
 
