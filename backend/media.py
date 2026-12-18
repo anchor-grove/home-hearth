@@ -1,5 +1,5 @@
 # backend/media.py
-"""Uploads, local ASR hook, MiniMax TTS.
+"""Uploads, local ASR hook, TTS.
 
 All secrets / paths come from config (env). Nothing here is personal.
 """
@@ -17,13 +17,13 @@ from fastapi import HTTPException
 
 from config import (
     MAX_UPLOAD_BYTES,
-    MINIMAX_API_BASE,
-    MINIMAX_API_KEY,
-    MINIMAX_GROUP_ID,
-    MINIMAX_MODEL,
-    MINIMAX_TTS_TIMEOUT,
-    MINIMAX_VOICE_ZH,
     PUBLIC_PREFIX,
+    TTS_API_BASE,
+    TTS_API_KEY,
+    TTS_GROUP_ID,
+    TTS_MODEL,
+    TTS_TIMEOUT,
+    TTS_VOICE_DEFAULT,
     UPLOAD_DIR,
     VOICE_TRANSCRIBE_CMD,
 )
@@ -83,21 +83,21 @@ def transcribe_with_command(audio_path: Path, mime: str) -> str:
 
 
 def minimax_tts_mp3(text: str) -> bytes:
-    if not MINIMAX_API_KEY or not MINIMAX_VOICE_ZH:
-        raise HTTPException(status_code=503, detail="minimax tts not configured")
+    if not TTS_API_KEY or not TTS_VOICE_DEFAULT:
+        raise HTTPException(status_code=503, detail="tts not configured")
     clean = (text or "").strip()
     if not clean:
         raise HTTPException(status_code=400, detail="empty text")
     clean = clean[:900]
-    url = f"{MINIMAX_API_BASE.rstrip('/')}/v1/t2a_v2"
-    if MINIMAX_GROUP_ID:
-        url += f"?GroupId={MINIMAX_GROUP_ID}"
+    url = f"{TTS_API_BASE.rstrip('/')}/v1/t2a_v2"
+    if TTS_GROUP_ID:
+        url += f"?GroupId={TTS_GROUP_ID}"
     payload = {
-        "model": MINIMAX_MODEL,
+        "model": TTS_MODEL,
         "text": clean,
         "stream": False,
         "voice_setting": {
-            "voice_id": MINIMAX_VOICE_ZH,
+            "voice_id": TTS_VOICE_DEFAULT,
             "speed": 1.0,
             "vol": 1.0,
             "pitch": 0,
@@ -113,22 +113,22 @@ def minimax_tts_mp3(text: str) -> bytes:
         url,
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
         headers={
-            "Authorization": f"Bearer {MINIMAX_API_KEY}",
+            "Authorization": f"Bearer {TTS_API_KEY}",
             "Content-Type": "application/json",
         },
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=MINIMAX_TTS_TIMEOUT) as resp:
+        with urllib.request.urlopen(req, timeout=TTS_TIMEOUT) as resp:
             data = json.loads(resp.read().decode("utf-8"))
     except HTTPException:
         raise
     except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"minimax tts failed: {exc}")
+        raise HTTPException(status_code=502, detail=f"tts failed: {exc}")
     audio_hex = (data.get("data") or {}).get("audio")
     if not audio_hex:
-        raise HTTPException(status_code=502, detail="minimax tts returned no audio")
+        raise HTTPException(status_code=502, detail="tts returned no audio")
     try:
         return bytes.fromhex(audio_hex)
     except ValueError:
-        raise HTTPException(status_code=502, detail="bad minimax audio payload")
+        raise HTTPException(status_code=502, detail="bad tts audio payload")
