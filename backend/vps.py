@@ -1,4 +1,3 @@
-# backend/vps.py
 """Big-task authorisation tickets.
 
 A ticket is the only way anything is allowed to touch a server. Ask for one,
