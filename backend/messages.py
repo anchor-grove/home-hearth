@@ -1,14 +1,8 @@
-"""message storage — one file, one job: put rows in, get rows out."""
+"""message storage — put rows in, get rows out. Nothing else lives here."""
 
 import json
 
-from fastapi import APIRouter, HTTPException, Request
-
-from auth import check_auth
-from config import NOW_TZ  # noqa: F401  (kept for parity with config imports)
 from db import db, now_iso
-
-router = APIRouter()
 
 
 def save_message(direction: str, kind: str, text: str, meta: dict) -> dict:
