@@ -1,9 +1,5 @@
-"""Big-task authorisation tickets.
-
-A ticket is the only way anything is allowed to touch a server. Ask for one,
-a human clicks allow, and it lives for a fixed window with a fixed number of
-commands inside it. Nothing here knows where the server is or what runs on it.
-"""
+# backend/vps.py
+"""VPS ticket — big task authorization."""
 
 from datetime import datetime, timedelta, timezone
 
