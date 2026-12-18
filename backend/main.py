@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from config import ALLOW_ORIGINS, PORT
 from db import init_db
+from sse import app_subs, plugin_subs
 
 import channel
 import gmail
@@ -32,6 +33,12 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.get("/healthz")
+async def healthz():
+    return {"ok": True, "plugin_subs": len(plugin_subs), "app_subs": len(app_subs)}
+
 
 for _m in (channel, history, push_routes, moments, vps, voice, gmail, loop_routes):
     app.include_router(_m.router)
