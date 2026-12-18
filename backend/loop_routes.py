@@ -4,14 +4,15 @@
 原样搬自 app.py。
 """
 
-from datetime import datetime, timezone
+import json
 import secrets
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, HTTPException, Request
 
 from auth import check_auth
 from config import BRAIN_FILE
-from db import CURRENT_SESSION, db, now_iso
+from db import db, now_iso
 from loop import loop_json
 
 router = APIRouter()
