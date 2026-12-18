@@ -1,0 +1,22 @@
+# dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# local environment
+.env
+.env.*
+!.env.example
+
+# builds and caches
+dist/
+build/
+*.log
+.cache/
+
+# editor / OS
+.DS_Store
+.idea/
+.vscode/
