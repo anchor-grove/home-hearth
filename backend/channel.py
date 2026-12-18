@@ -15,6 +15,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 
 from auth import check_auth
 from config import BRAIN_FILE, UPLOAD_DIR
+from db import CURRENT_SESSION
 from loop import forward_to_loop
 from media import clean_filename, save_upload_bytes
 from messages import inbound_history, save_message, set_reaction
@@ -32,17 +33,18 @@ from stream import handle_stream_delta
 
 router = APIRouter()
 
-# 当前 api_session
-CURRENT_SESSION: dict[str, str] = {"id": ""}
-
 
 def brain_target() -> str:
     try:
         target = BRAIN_FILE.read_text(encoding="utf-8").strip()
         return target if target in ("desktop", "loop") else "desktop"
+    except FileNotFoundError:
+        return "desktop"
     except Exception:
         return "desktop"
 
+
+# ---- AI side ---------------------------------------------------------------
 
 @router.get("/channel/in")
 async def channel_in(request: Request, since: int = 0, limit: int = 100):
@@ -93,6 +95,8 @@ async def channel_out(request: Request):
             pass  # a push failure must never affect persistence/fan-out
     return {"id": msg["id"]}
 
+
+# ---- human side ------------------------------------------------------------
 
 @router.post("/app/send")
 async def app_send(request: Request):
