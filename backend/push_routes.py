@@ -1,5 +1,5 @@
 # backend/push_routes.py
-"""web push 订阅管理 — 拿公钥、订阅、退订、自测。**
+"""web push 订阅管理 — 拿公钥、订阅、退订、自测。
 
 跟 push.py 分开放：push.py 是发推送的骨头，这里是 PWA 调的那几条路由。
 """
